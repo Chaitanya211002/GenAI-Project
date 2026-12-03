@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.DS_Store
+results_fake/
+analysis/scored.csv
+analysis/scored_pilot.csv
