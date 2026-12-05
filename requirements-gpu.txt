@@ -1,5 +1,5 @@
 # GPU environment (Explorer): generation only.
 # vllm is pinned to the version used for every reported run. Do not change it mid-experiment.
-vllm
+vllm==0.34.0
 datasets>=2.19
 pandas>=2.1
