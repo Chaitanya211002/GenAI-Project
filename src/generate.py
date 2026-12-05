@@ -1,6 +1,6 @@
 """Generation with vLLM. Requires an NVIDIA GPU with bf16 support.
 
-Usage (inside a GPU job, see scripts/):
+Usage (on a GPU node, e.g. from notebooks/explorer_run.ipynb):
     python -m src.generate --model qwen-1.5b --which pilot   # train split, generous token cap
     python -m src.generate --model qwen-1.5b --which eval    # test split, needs config.MAX_TOKENS
 

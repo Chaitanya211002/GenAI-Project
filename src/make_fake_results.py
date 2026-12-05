@@ -44,7 +44,7 @@ def main():
                         raw = fake_output(task, cond, gold, rng, steps)
                         trunc = rng.random() < 0.02
                         f.write(json.dumps({
-                            "example_id": f"{task}-test-{i}", "task": task, "model": model, "condition": cond,
+                            "example_id": f"{task}-test-{i}", "task": task, "input": f"synthetic input {i}", "model": model, "condition": cond,
                             "raw_output": raw[: len(raw) // 2] if trunc else raw,
                             "finish_reason": "length" if trunc else "stop",
                             "num_output_tokens": len(raw) // 4, "reasoning_tokens": len(raw) // 5,
