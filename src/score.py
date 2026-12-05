@@ -56,8 +56,19 @@ def main():
     os.makedirs(C.ANALYSIS_DIR, exist_ok=True)
     name = "scored_pilot.csv" if args.pilot else "scored.csv"
     df.to_csv(os.path.join(C.ANALYSIS_DIR, name), index=False)
-    print(f"Scored {len(df)} outputs -> analysis/{name}")
-    print(df.groupby(["task", "model", "condition"])["correct"].mean().unstack().round(3))
+    print(f"Scored {len(df)} outputs -> analysis/{name}\n")
+    by = ["task", "model", "condition"]
+    print("Accuracy:")
+    print(df.groupby(by)["correct"].mean().unstack().round(3), "\n")
+    print("Rows per file (expect N_PILOT or N_EVAL):")
+    print(df.groupby(by).size().unstack(), "\n")
+    print("Truncation rate:")
+    print(df.groupby(by)["truncated"].mean().unstack().round(3), "\n")
+    print("Parse / extraction success rate:")
+    print(df.groupby(by)["parse_ok"].mean().unstack().round(3), "\n")
+    ko = df[df["condition"].isin(["C3", "C4", "C5"])]
+    print("Key order in schema order (C3-C5, parsed outputs only; must be 1.0):")
+    print(ko.dropna(subset=["key_order_ok"]).groupby(by)["key_order_ok"].mean().unstack().round(3))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
-# GPU environment (Colab): generation only.
+# GPU environment (Explorer cluster): generation only.
 # vllm is pinned to the version used for every reported run. Do not change it mid-experiment.
 vllm
 datasets>=2.19
+pandas>=2.1

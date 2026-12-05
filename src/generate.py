@@ -1,9 +1,8 @@
-"""Generation with vLLM. Runs in COLAB ONLY (needs an NVIDIA GPU).
+"""Generation with vLLM. Requires an NVIDIA GPU with bf16 support.
 
-Usage (from the Colab notebook):
-    from src.generate import run_model
-    run_model("qwen-1.5b", which="pilot")   # train-split pilot, generous token cap
-    run_model("qwen-1.5b", which="eval")    # main run, needs config.MAX_TOKENS set
+Usage (inside a GPU job, see scripts/):
+    python -m src.generate --model qwen-1.5b --which pilot   # train split, generous token cap
+    python -m src.generate --model qwen-1.5b --which eval    # test split, needs config.MAX_TOKENS
 
 Output: {root}/{task}/{model_tag}/{condition}.jsonl  + {condition}.meta.json
 Resumable: re-running skips example_ids already written. Refuses to append if
@@ -40,6 +39,13 @@ def git_commit() -> str:
 
 
 def model_revision(name: str) -> str:
+    """Commit hash of the model snapshot. Reads the local cache first so it works offline."""
+    try:
+        from huggingface_hub import snapshot_download
+        path = snapshot_download(name, local_files_only=True)
+        return os.path.basename(os.path.normpath(path))
+    except Exception:  # noqa: BLE001
+        pass
     try:
         from huggingface_hub import HfApi
         return HfApi().model_info(name).sha
@@ -56,7 +62,7 @@ def make_llm(model_tag: str):
     import torch
     from vllm import LLM
     if not torch.cuda.is_bf16_supported():
-        raise RuntimeError("This GPU does not support bf16 (e.g. T4). Use an L4 or A100.")
+        raise RuntimeError("This GPU does not support bf16 (e.g. V100, T4). Use an A100, H100 or H200.")
     kw = dict(model=C.MODELS[model_tag], dtype=C.DTYPE, seed=C.SEED, max_model_len=C.MAX_MODEL_LEN)
     try:
         llm = LLM(**kw, structured_outputs_config={"backend": C.BACKEND})
@@ -215,3 +221,18 @@ def run_model(model_tag, which="eval", tasks=None, conditions=None):
         examples = load_by_ids(task, split, ids)
         for condition in (conditions or C.CONDITIONS):
             run_condition(llm, api, model_tag, task, condition, examples, split, root, max_tokens)
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser(description="Run one model over all tasks and conditions.")
+    ap.add_argument("--model", required=True, choices=list(C.MODELS))
+    ap.add_argument("--which", required=True, choices=["pilot", "eval"])
+    ap.add_argument("--tasks", nargs="*", default=None, choices=C.TASKS)
+    ap.add_argument("--conditions", nargs="*", default=None, choices=C.CONDITIONS)
+    args = ap.parse_args()
+    run_model(args.model, which=args.which, tasks=args.tasks, conditions=args.conditions)
+
+
+if __name__ == "__main__":
+    main()

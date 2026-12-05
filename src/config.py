@@ -7,7 +7,7 @@ import os
 
 SEED = 42
 
-# Models: one family, three sizes, all bf16 (requires an Ampere-or-newer GPU, e.g. L4 or A100).
+# Models: one family, three sizes, all bf16 (requires an Ampere-or-newer GPU: A100, H100, H200).
 MODELS = {
     "qwen-1.5b": "Qwen/Qwen2.5-1.5B-Instruct",
     "qwen-7b": "Qwen/Qwen2.5-7B-Instruct",
@@ -31,7 +31,7 @@ MAX_TOKENS = None             # set from the train-split pilot, see src/pilot_to
 BACKEND = "xgrammar"          # set explicitly; never "auto"
 CHUNK_SIZE = 50               # prompts per llm.generate call; one chunk is the most a disconnect can lose
 
-# Paths (override in Colab to point at Google Drive)
+# Paths (overridable through environment variables)
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(REPO_ROOT, "data")
 RESULTS_ROOT = os.environ.get("GENAI_RESULTS", os.path.join(REPO_ROOT, "results"))

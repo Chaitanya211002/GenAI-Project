@@ -9,7 +9,7 @@ CS6180 Foundations of Generative AI, Fall 2026, Northeastern University.
 |---|---|
 | Tasks | GSM8K (multi-step reasoning), AG News (classification control), 500 test examples each, seed 42 |
 | Models | Qwen2.5-Instruct 1.5B, 7B, 14B, bf16 |
-| Decoding | greedy, one fixed `max_tokens` for every run, vLLM structured outputs (xgrammar backend) |
+| Decoding | greedy, one fixed `max_tokens` for every run, vLLM structured outputs (xgrammar backend), one NVIDIA H200 per job |
 
 | Condition | Output | Enforced? |
 |---|---|---|
@@ -35,9 +35,15 @@ src/
   score.py             raw JSONL -> analysis/scored.csv
   analyze.py           tables (accuracy + CIs, McNemar, truncation, key order, consistency,
                        reasoning length, difficulty) and figures
-  make_fake_results.py fake data for testing the analysis locally
+  make_fake_results.py synthetic data for testing the analysis locally
+scripts/
+  setup_env.sh         one-time Python environment on the cluster (/scratch)
+  download.sh          one-time download of models and datasets
+  env.sh               shared job environment (offline, cache paths)
+  pilot.sbatch         train-split pilot for all three models
+  main.sbatch          test-split main run for one model
 tests/                 CPU unit tests
-notebooks/run_colab.ipynb   thin Colab runner
+logs/                  Slurm job logs (not committed)
 data/                  fixed example IDs (committed)
 results/               raw model outputs (JSONL)
 analysis/              tables, figures, hand-labelled errors
@@ -53,8 +59,15 @@ pytest
 python -m src.sample_data
 ```
 
-Colab (GPU): open `notebooks/run_colab.ipynb`, run the pilot for each model, set `MAX_TOKENS`
-in `src/config.py`, then run the main runs, one model per session.
+GPU (Northeastern Explorer, one H200 per job):
+```
+bash scripts/setup_env.sh          # once, on a CPU node
+bash scripts/download.sh           # once, on a CPU node
+sbatch scripts/pilot.sbatch        # then set MAX_TOKENS in src/config.py
+sbatch --export=ALL,MODEL=qwen-1.5b scripts/main.sbatch
+sbatch --export=ALL,MODEL=qwen-7b   scripts/main.sbatch
+sbatch --export=ALL,MODEL=qwen-14b  scripts/main.sbatch
+```
 
 Analysis (local, after copying results into `results/`):
 ```
@@ -79,5 +92,5 @@ Statistics: bootstrap 95% CIs on accuracy, exact McNemar tests on paired compari
 
 ## Requirements
 
-`requirements.txt` (local) and `requirements-colab.txt` (GPU). Exact versions used for the
+`requirements.txt` (local analysis) and `requirements-gpu.txt` (generation). Exact versions used for the
 reported results are recorded in each run's `*.meta.json`.
