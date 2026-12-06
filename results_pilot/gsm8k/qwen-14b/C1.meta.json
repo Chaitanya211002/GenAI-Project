@@ -1,0 +1,23 @@
+{
+ "model_tag": "qwen-14b",
+ "model": "Qwen/Qwen2.5-14B-Instruct",
+ "model_revision": "cf98f3b3bbb457ad9e2bb7baf9a0125b6b88caa8",
+ "task": "gsm8k",
+ "condition": "C1",
+ "split": "train",
+ "max_tokens": 2048,
+ "temperature": 0.0,
+ "seed": 42,
+ "dtype": "bfloat16",
+ "max_model_len": 4096,
+ "vllm_version": "0.11.0",
+ "structured_output_api": "structured_outputs",
+ "backend": "xgrammar",
+ "torch_version": "2.8.0+cu128",
+ "cuda_version": "12.8",
+ "gpu": "NVIDIA H200",
+ "schema": null,
+ "prompt_template_hash": "dc9c4fa40b6347fc",
+ "git_commit": "8c199bdad5d070a2b0cf6b9ae0c08553a68ecb0b",
+ "python": "3.12.4"
+}

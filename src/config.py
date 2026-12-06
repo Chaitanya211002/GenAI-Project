@@ -27,7 +27,7 @@ N_PILOT = 50                  # per task, from the TRAIN split (for choosing max
 # Decoding
 TEMPERATURE = 0.0
 PILOT_MAX_TOKENS = 2048       # generous cap used ONLY in the pilot, to measure lengths
-MAX_TOKENS = None             # set from the train-split pilot, see src/pilot_tokens.py
+MAX_TOKENS = 1152               # set from the train-split pilot, see src/pilot_tokens.py
 BACKEND = "xgrammar"          # set explicitly; never "auto"
 CHUNK_SIZE = 50               # prompts per llm.generate call; one chunk is the most a disconnect can lose
 
